@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AT+ | Arquitectura Tècnica, Bioconstrucció i 3D</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='18' fill='%23172b2e'/%3E%3Ctext x='43' y='64' font-family='system-ui, sans-serif' font-size='44' font-weight='800' fill='%23ffffff' text-anchor='middle'%3EAT%3C/text%3E%3Ctext x='79' y='62' font-family='system-ui, sans-serif' font-size='36' font-weight='800' fill='%23d17545' text-anchor='middle'%3E+%3C/text%3E%3C/svg%3E">
+  <script src="https://cdn.plot.ly/plotly-2.32.0.min.js"></script>
+  <style>
+    :root {
+      --primary: #172b2e;
+      --primary-light: #223f44;
+      --accent: #d17545;
+      --accent-hover: #b85f32;
+      --bg: #f6f7f6;
+      --surface: #ffffff;
+      --text: #1c2426;
+      --muted: #5a686b;
+      --border: #dfe5e6;
+      --radius: 14px;
+      --shadow: 0 8px 24px rgba(23, 43, 46, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navigation */
+    header {
+      background-color: var(--primary);
+      color: #fff;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    }
+
+    .nav-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.15rem;
+      cursor: pointer;
+    }
+
+    .logo-svg {
+      width: 42px;
+      height: 42px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    nav {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: rgba(255,255,255,0.85);
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .nav-btn:hover, .nav-btn.active {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    /* Layout & Pages */
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem 4rem;
+    }
+
+    .page-section {
+      display: none;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .page-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Hero */
+    .hero {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 3.5rem 2.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2.5rem;
+      flex-wrap: wrap;
+      box-shadow: var(--shadow);
+      margin-bottom: 3rem;
+    }
+
+    .hero-text {
+      flex: 1;
+      min-width: 280px;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background: rgba(209, 117, 69, 0.2);
+      color: #f3b28f;
+      border: 1px solid rgba(209, 117, 69, 0.45);
+      padding: 0.3rem 0.8rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 1rem;
+      letter-spacing: 0.03em;
+    }
+
+    .hero h1 {
+      font-size: clamp(2rem, 4vw, 3rem);
+      line-height: 1.15;
+      margin-bottom: 1rem;
+    }
+
+    .hero h1 span { color: var(--accent); }
+
+    .hero p {
+      color: rgba(255,255,255,0.88);
+      font-size: 1.08rem;
+      max-width: 600px;
+      margin-bottom: 1.8rem;
+    }
+
+    .hero-actions {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem 1.4rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      text-decoration: none;
+      cursor: pointer;
+      border: none;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-outline {
+      background-color: transparent;
+      color: #fff;
+      border: 1.5px solid rgba(255,255,255,0.5);
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(255,255,255,0.1);
+      border-color: #fff;
+    }
+
+    .btn-secondary {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--primary-light);
+    }
+
+    .hero-logo-box {
+      background: rgba(255,255,255,0.06);
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 2rem;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .hero-logo-box svg {
+      width: 150px;
+      height: 150px;
+    }
+
+    /* Section Headings */
+    .section-title {
+      font-size: 1.8rem;
+      color: var(--primary);
+      margin-bottom: 0.4rem;
+    }
+
+    .section-subtitle {
+      color: var(--muted);
+      margin-bottom: 2rem;
+      font-size: 1rem;
+    }
+
+    /* Grid & Cards */
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 1.75rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+    }
+
+    .service-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      background: rgba(209, 117, 69, 0.12);
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      margin-bottom: 1rem;
+    }
+
+    .card h3 {
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+      font-size: 1.2rem;
+    }
+
+    .card p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* Projects */
+    .project-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-bottom: 2.5rem;
+    }
+
+    .project-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .project-header h2 {
+      color: var(--primary);
+      font-size: 1.45rem;
+    }
+
+    .tag {
+      display: inline-block;
+      background: rgba(23, 43, 46, 0.08);
+      color: var(--primary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.28rem 0.7rem;
+      border-radius: 6px;
+      margin-right: 0.35rem;
+      margin-top: 0.35rem;
+    }
+
+    .tag-accent {
+      background: rgba(209, 117, 69, 0.15);
+      color: var(--accent-hover);
+    }
+
+    .sketchfab-embed-wrapper {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #fafafa;
+    }
+
+    .sketchfab-embed-wrapper iframe {
+      width: 100%;
+      height: 400px;
+      display: block;
+      border: none;
+    }
+
+    .sketchfab-link {
+      font-size: 0.85rem;
+      padding: 0.65rem 1rem;
+      background: #fff;
+      border-top: 1px solid var(--border);
+    }
+
+    .sketchfab-link a {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .sketchfab-link a:hover {
+      text-decoration: underline;
+    }
+
+    .plot-box {
+      width: 100%;
+      height: 400px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      background: #fff;
+    }
+
+    .colab-bar {
+      margin-top: 1.25rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    /* Gallery */
+    .filter-bar {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+
+    .filter-btn {
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .filter-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .gallery-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+    }
+
+    .gallery-placeholder {
+      height: 190px;
+      background: linear-gradient(135deg, #e7eded, #d8c8be);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 0.95rem;
+      text-align: center;
+      padding: 1rem;
+    }
+
+    .gallery-body {
+      padding: 1.1rem 1.25rem;
+    }
+
+    /* Team */
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.75rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.4rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .cv-detail {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow);
+      margin-top: 2rem;
+    }
+
+    .cv-list {
+      margin: 0.75rem 0 1.25rem 1.25rem;
+      color: var(--text);
+    }
+
+    .cv-list li {
+      margin-bottom: 0.45rem;
+    }
+
+    /* Contact */
+    .form-group {
+      margin-bottom: 1.1rem;
+    }
+
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.92rem;
+      margin-bottom: 0.35rem;
+      color: var(--primary);
+    }
+
+    .form-group input, .form-group textarea {
+      width: 100%;
+      padding: 0.75rem 0.95rem;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .form-group input:focus, .form-group textarea:focus {
+      outline: 2px solid rgba(209, 117, 69, 0.35);
+      border-color: var(--accent);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--primary);
+      color: rgba(255,255,255,0.82);
+      padding: 2rem 1.5rem;
+      margin-top: auto;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.9rem;
+    }
+
+    .footer-inner a {
+      color: #f3b28f;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .footer-inner a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand" onclick="showPage('inici')">
+        <svg class="logo-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="Logotip AT+">
+          <rect width="100" height="100" rx="16" fill="#172b2e" stroke="rgba(255,255,255,0.18)" stroke-width="2"/>
+          <text x="42" y="64" font-family="system-ui, sans-serif" font-size="42" font-weight="800" fill="#ffffff" text-anchor="middle">AT</text>
+          <text x="79" y="62" font-family="system-ui, sans-serif" font-size="35" font-weight="800" fill="#d17545" text-anchor="middle">+</text>
+        </svg>
+        <span>AT+ Despatx Tècnic</span>
+      </div>
+      <nav aria-label="Navegació principal">
+        <button class="nav-btn active" data-page="inici" onclick="showPage('inici')">Inici</button>
+        <button class="nav-btn" data-page="projectes" onclick="showPage('projectes')">Projectes</button>
+        <button class="nav-btn" data-page="equip" onclick="showPage('equip')">Equip</button>
+        <button class="nav-btn" data-page="contacte" onclick="showPage('contacte')">Contacte</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- INICI -->
+    <section id="inici" class="page-section active">
+      <div class="hero">
+        <div class="hero-text">
+          <span class="hero-badge">ARQUITECTURA TÈCNICA · BIOCONSTRUCCIÓ · 3D</span>
+          <h1>Precisió tècnica i anàlisi <span>3D</span> per a l'edificació sostenible</h1>
+          <p>Som <strong>AT+</strong>, un despatx tècnic especialitzat en modelatge tridimensional, bioconstrucció, eficiència energètica i visualització avançada de superfícies i encàrrecs d'edificació.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" onclick="showPage('projectes')">Veure Projectes 3D</button>
+            <button class="btn btn-outline" onclick="showPage('equip')">Coneix l'Equip</button>
+          </div>
+        </div>
+        <div class="hero-logo-box">
+          <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-label="AT+ Logo">
+            <rect width="100" height="100" rx="18" fill="#172b2e"/>
+            <text x="42" y="64" font-family="system-ui, sans-serif" font-size="44" font-weight="800" fill="#ffffff" text-anchor="middle">AT</text>
+            <text x="80" y="62" font-family="system-ui, sans-serif" font-size="36" font-weight="800" fill="#d17545" text-anchor="middle">+</text>
+          </svg>
+        </div>
+      </div>
+
+      <h2 class="section-title">Serveis del despatx</h2>
+      <p class="section-subtitle">Solucions tècniques integrals des de la captura de dades fins a la proposta arquitectònica.</p>
+
+      <div class="grid-3">
+        <div class="card">
+          <div class="service-icon">📐</div>
+          <h3>Modelatge i Escaneig 3D</h3>
+          <p>Generació de malles tridimensionals, anàlisi topogràfica de superfícies i publicació interactiva a Sketchfab i Plotly.</p>
+        </div>
+        <div class="card">
+          <div class="service-icon">🌱</div>
+          <h3>Bioconstrucció i Eficiència</h3>
+          <p>Assessorament en materials naturals, confort higrotèrmic i instal·lacions sostenibles seguint criteris de baix impacte.</p>
+        </div>
+        <div class="card">
+          <div class="service-icon">⚡</div>
+          <h3>Instal·lacions RITE i REBT</h3>
+          <p>Càlcul, revisió i optimització d'instal·lacions tèrmiques, elèctriques de baixa tensió i climatització eficient.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- PROJECTES -->
+    <section id="projectes" class="page-section">
+      <h2 class="section-title">Projectes i Encàrrecs 3D</h2>
+      <p class="section-subtitle">Models interactius de Sketchfab, anàlisi de malles amb Plotly.js i accés als notebooks de Google Colab.</p>
+
+      <!-- Projecte 1 -->
+      <article class="project-block">
+        <div class="project-header">
+          <div>
+            <h2>Encàrrec 1 — M4 - 3D exp skechfab</h2>
+            <div>
+              <span class="tag tag-accent">Sketchfab 3D</span>
+              <span class="tag">Plotly Viridis</span>
+              <span class="tag">Malla 3D</span>
+            </div>
+          </div>
+          <a class="btn btn-secondary" href="https://colab.research.google.com/drive/1wP5Oh9QZew4etFDTNk_1Q5BI4mjMa9pt#scrollTo=-m9JKWoA0tkK" target="_blank" rel="noopener">
+            Obrir Notebook Colab ↗
+          </a>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="margin-bottom: 0.65rem; color: var(--primary);">Model 3D Interactiu (Sketchfab)</h3>
+            <div class="sketchfab-embed-wrapper">
+              <iframe
+                title="M4 - 3D exp skechfab"
+                allowfullscreen
+                mozallowfullscreen="true"
+                webkitallowfullscreen="true"
+                allow="autoplay; fullscreen; xr-spatial-tracking"
+                xr-spatial-tracking
+                execution-while-out-of-viewport
+                execution-while-not-rendered
+                web-share
+                src="https://sketchfab.com/models/c1ff7e25834f45c7acaa3f7c09b4592e/embed">
+              </iframe>
+              <div class="sketchfab-link">
+                <a href="https://sketchfab.com/3d-models/m4-3d-exp-skechfab-c1ff7e25834f45c7acaa3f7c09b4592e" target="_blank" rel="nofollow noopener">
+                  Obre el model M4 - 3D exp skechfab a Sketchfab ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom: 0.65rem; color: var(--primary);">Visualització 3D de la malla (Plotly)</h3>
+            <div id="plot1" class="plot-box"></div>
+          </div>
+        </div>
+
+        <div class="colab-bar">
+          <span style="color: var(--muted); font-size: 0.92rem;">Pots inspeccionar el codi de processament de la malla i els càlculs al quadern de Colab.</span>
+          <a href="https://colab.research.google.com/drive/1wP5Oh9QZew4etFDTNk_1Q5BI4mjMa9pt#scrollTo=-m9JKWoA0tkK" target="_blank" rel="noopener" style="color: var(--accent); font-weight: 600; text-decoration: none;">
+            Veure notebook M4 →
+          </a>
+        </div>
+      </article>
+
+      <!-- Projecte 2 -->
+      <article class="project-block">
+        <div class="project-header">
+          <div>
+            <h2>Encàrrec 2 — M3 - 3D model</h2>
+            <div>
+              <span class="tag tag-accent">Sketchfab 3D</span>
+              <span class="tag">Plotly Viridis</span>
+              <span class="tag">X, Y ∈ [-2, 0.5]</span>
+            </div>
+          </div>
+          <a class="btn btn-secondary" href="https://colab.research.google.com/drive/1HUcXBy2g9hcEAnKCbvVO9sycsPTJ7Ynm" target="_blank" rel="noopener">
+            Obrir Notebook Colab ↗
+          </a>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <h3 style="margin-bottom: 0.65rem; color: var(--primary);">Model 3D Interactiu (Sketchfab)</h3>
+            <div class="sketchfab-embed-wrapper">
+              <iframe
+                title="M3 - 3D model"
+                allowfullscreen
+                mozallowfullscreen="true"
+                webkitallowfullscreen="true"
+                allow="autoplay; fullscreen; xr-spatial-tracking"
+                xr-spatial-tracking
+                execution-while-out-of-viewport
+                execution-while-not-rendered
+                web-share
+                src="https://sketchfab.com/models/dfd59607aff34a3cad50301b5d1e54d9/embed">
+              </iframe>
+              <div class="sketchfab-link">
+                <a href="https://sketchfab.com/3d-models/m3-3d-model-dfd59607aff34a3cad50301b5d1e54d9" target="_blank" rel="nofollow noopener">
+                  Obre el model M3 - 3D model a Sketchfab ↗
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <h3 style="margin-bottom: 0.65rem; color: var(--primary);">Visualització 3D de la malla (Plotly)</h3>
+            <div id="plot2" class="plot-box"></div>
+          </div>
+        </div>
+
+        <div class="colab-bar">
+          <span style="color: var(--muted); font-size: 0.92rem;">Consulta les dades i la generació de la superfície al notebook de Google Colab.</span>
+          <a href="https://colab.research.google.com/drive/1HUcXBy2g9hcEAnKCbvVO9sycsPTJ7Ynm" target="_blank" rel="noopener" style="color: var(--accent); font-weight: 600; text-decoration: none;">
+            Veure notebook M3 →
+          </a>
+        </div>
+      </article>
+
+      <!-- Galeria IA -->
+      <h2 class="section-title" style="margin-top: 3rem;">Galeria de propostes amb IA</h2>
+      <p class="section-subtitle">Exploració visual d'alternatives arquitectòniques generades amb intel·ligència artificial.</p>
+
+      <div class="filter-bar">
+        <button class="filter-btn active" onclick="filterGallery('tots', this)">Totes</button>
+        <button class="filter-btn" onclick="filterGallery('m4', this)">Propostes M4</button>
+        <button class="filter-btn" onclick="filterGallery('m3', this)">Propostes M3</button>
+      </div>
+
+      <div class="grid-3" id="galleryGrid">
+        <div class="gallery-card" data-cat="m4">
+          <div class="gallery-placeholder">Imatge IA — Proposta M4 (Substitueix per la teva imatge)</div>
+          <div class="gallery-body">
+            <h4>Integració volumètrica M4</h4>
+            <p style="font-size: 0.88rem; color: var(--muted);">Alternativa en fusta i acabats minerals.</p>
+          </div>
+        </div>
+        <div class="gallery-card" data-cat="m3">
+          <div class="gallery-placeholder">Imatge IA — Proposta M3 (Substitueix per la teva imatge)</div>
+          <div class="gallery-body">
+            <h4>Rehabilitació sostenible M3</h4>
+            <p style="font-size: 0.88rem; color: var(--muted);">Proposta d'envoltant eficient i llum natural.</p>
+          </div>
+        </div>
+        <div class="gallery-card" data-cat="m4">
+          <div class="gallery-placeholder">Imatge IA — Detall constructiu (Substitueix per la teva imatge)</div>
+          <div class="gallery-body">
+            <h4>Estudi de materials locals</h4>
+            <p style="font-size: 0.88rem; color: var(--muted);">Acabats de bioconstrucció i baix carboni.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- EQUIP -->
+    <section id="equip" class="page-section">
+      <h2 class="section-title">L'Equip d'AT+</h2>
+      <p class="section-subtitle">Perfils tècnics, formació i competències professionals de cada membre.</p>
+
+      <div class="grid-3">
+        <div class="member-card">
+          <div>
+            <div class="avatar">AM</div>
+            <h3>Antoni Moreno</h3>
+            <p style="color: var(--accent); font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">Arquitectura Tècnica & Bioconstrucció</p>
+            <p style="color: var(--muted); font-size: 0.9rem;">Data d'actualització: <strong>2026/12/15</strong></p>
+          </div>
+          <button class="btn btn-primary" onclick="showCV('antoni')">Veure CV complet</button>
+        </div>
+
+        <div class="member-card">
+          <div>
+            <div class="avatar" style="background: #4e6367;">M2</div>
+            <h3>Membre 2 (Placeholder)</h3>
+            <p style="color: var(--muted); font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">Edificació & Modelatge 3D</p>
+            <p style="color: var(--muted); font-size: 0.9rem;">Fitxa preparada per completar.</p>
+          </div>
+          <button class="btn btn-secondary" onclick="showCV('m2')">Veure CV</button>
+        </div>
+
+        <div class="member-card">
+          <div>
+            <div class="avatar" style="background: #4e6367;">M3</div>
+            <h3>Membre 3 (Placeholder)</h3>
+            <p style="color: var(--muted); font-weight: 600; font-size: 0.9rem; margin-bottom: 0.5rem;">Anàlisi de Dades & Visualització</p>
+            <p style="color: var(--muted); font-size: 0.9rem;">Fitxa preparada per completar.</p>
+          </div>
+          <button class="btn btn-secondary" onclick="showCV('m3')">Veure CV</button>
+        </div>
+      </div>
+
+      <!-- Detall CV -->
+      <div id="cv-antoni" class="cv-detail">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; border-bottom: 1px solid var(--border); padding-bottom: 1rem; margin-bottom: 1.25rem;">
+          <div>
+            <h2 style="color: var(--primary);">Antoni Moreno — Currículum Vitae</h2>
+            <p style="color: var(--muted); font-size: 0.9rem;">Data: 2026/12/15</p>
+          </div>
+          <span class="tag tag-accent">Perfil actiu</span>
+        </div>
+
+        <h3 style="color: var(--primary);">Estudis i certificacions</h3>
+        <ul class="cv-list">
+          <li>Estudiant del grau d’Arquitectura Tècnica i Edificació.</li>
+          <li>Màster en bioconstrucció UdL-IEB.</li>
+          <li>Instal·lacions tèrmiques d’edificis, RITE.</li>
+          <li>Instal·lacions Elèctriques de Baixa tensió, REBT.</li>
+          <li>Certificat de gasos fluorats sense límit de càrrega.</li>
+        </ul>
+
+        <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Competències</h3>
+        <div style="margin-bottom: 1.25rem;">
+          <span class="tag">Bioconstrucció</span>
+          <span class="tag">RITE</span>
+          <span class="tag">REBT</span>
+          <span class="tag">Gasos Fluorats</span>
+          <span class="tag">Eficiència Energètica</span>
+          <span class="tag">Modelatge 3D</span>
+        </div>
+
+        <h3 style="color: var(--primary); margin-bottom: 0.5rem;">Enllaços professionals</h3>
+        <p style="font-size: 0.95rem;">
+          <a href="mailto:arqtecnica.26@gmail.com" style="color: var(--accent); font-weight: 600; text-decoration: none;">Correu professional (arqtecnica.26@gmail.com)</a> ·
+          <a href="https://github.com" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 600; text-decoration: none;">GitHub</a> ·
+          <a href="https://www.linkedin.com" target="_blank" rel="noopener" style="color: var(--primary); font-weight: 600; text-decoration: none;">LinkedIn</a>
+        </p>
+      </div>
+
+      <div id="cv-m2" class="cv-detail" style="display: none;">
+        <h2 style="color: var(--primary); margin-bottom: 0.5rem;">Membre 2 — Currículum Vitae</h2>
+        <p style="color: var(--muted);">Substitueix aquest text amb la formació, competències i enllaços professionals del segon membre de l'equip.</p>
+      </div>
+
+      <div id="cv-m3" class="cv-detail" style="display: none;">
+        <h2 style="color: var(--primary); margin-bottom: 0.5rem;">Membre 3 — Currículum Vitae</h2>
+        <p style="color: var(--muted);">Substitueix aquest text amb la formació, competències i enllaços professionals del tercer membre de l'equip.</p>
+      </div>
+    </section>
+
+    <!-- CONTACTE -->
+    <section id="contacte" class="page-section">
+      <h2 class="section-title">Contacte</h2>
+      <p class="section-subtitle">Canal de comunicació professional del despatx AT+ (sense dades personals sensibles).</p>
+
+      <div class="grid-2">
+        <div class="card">
+          <h3>Dades de contacte</h3>
+          <p style="margin-bottom: 1.25rem;">Pots posar-te en contacte amb nosaltres directament per correu electrònic per a consultes tècniques, encàrrecs 3D o col·laboracions.</p>
+          <p style="margin-bottom: 0.75rem;">
+            <strong>Correu electrònic oficial:</strong><br>
+            <a href="mailto:arqtecnica.26@gmail.com" style="color: var(--accent); font-weight: 700; font-size: 1.08rem; text-decoration: none;">
+              arqtecnica.26@gmail.com
+            </a>
+          </p>
+          <p style="font-size: 0.88rem; color: var(--muted); margin-top: 1.5rem;">
+            Nota de privacitat: aquest lloc web no publica telèfons personals ni adreces postals privades.
+          </p>
+        </div>
+
+        <div class="card">
+          <h3>Envia una consulta</h3>
+          <form onsubmit="handleContactSubmit(event)">
+            <div class="form-group">
+              <label for="nom">Nom</label>
+              <input type="text" id="nom" required placeholder="El teu nom">
+            </div>
+            <div class="form-group">
+              <label for="assumpte">Assumpte</label>
+              <input type="text" id="assumpte" required placeholder="Consulta tècnica / Encàrrec 3D">
+            </div>
+            <div class="form-group">
+              <label for="missatge">Missatge</label>
+              <textarea id="missatge" rows="4" required placeholder="Explica breument la teva consulta..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+              Redacta correu a arqtecnica.26@gmail.com
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div style="display: flex; align-items: center; gap: 0.6rem;">
+        <svg width="28" height="28" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <rect width="100" height="100" rx="16" fill="#172b2e" stroke="rgba(255,255,255,0.25)" stroke-width="3"/>
+          <text x="42" y="64" font-family="system-ui, sans-serif" font-size="44" font-weight="800" fill="#ffffff" text-anchor="middle">AT</text>
+          <text x="79" y="62" font-family="system-ui, sans-serif" font-size="36" font-weight="800" fill="#d17545" text-anchor="middle">+</text>
+        </svg>
+        <span>© 2026 AT+ Despatx d'Arquitectura Tècnica</span>
+      </div>
+      <div>
+        Contacte: <a href="mailto:arqtecnica.26@gmail.com">arqtecnica.26@gmail.com</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function showPage(pageId) {
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+
+      document.getElementById(pageId).classList.add('active');
+      const activeBtn = document.querySelector(`.nav-btn[data-page="${pageId}"]`);
+      if (activeBtn) activeBtn.classList.add('active');
+
+      if (pageId === 'projectes') {
+        setTimeout(() => {
+          Plotly.Plots.resize('plot1');
+          Plotly.Plots.resize('plot2');
+        }, 100);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showCV(member) {
+      document.querySelectorAll('.cv-detail').forEach(el => el.style.display = 'none');
+      const target = document.getElementById('cv-' + member);
+      if (target) {
+        target.style.display = 'block';
+        target.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    function filterGallery(cat, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#galleryGrid .gallery-card').forEach(card => {
+        card.style.display = (cat === 'tots' || card.dataset.cat === cat) ? 'block' : 'none';
+      });
+    }
+
+    function handleContactSubmit(e) {
+      e.preventDefault();
+      const nom = document.getElementById('nom').value.trim();
+      const assumpte = document.getElementById('assumpte').value.trim();
+      const missatge = document.getElementById('missatge').value.trim();
+      const body = `Hola equip d'AT+,
+
+Sóc ${nom}.
+
+${missatge}`;
+      window.location.href = `mailto:arqtecnica.26@gmail.com?subject=${encodeURIComponent(assumpte)}&body=${encodeURIComponent(body)}`;
+    }
+
+    // Generació dels dos gràfics 3D interactius amb Plotly.js
+    function initPlots() {
+      // Plot 1 (M4): X, Y in [-15, 15], Z in [-25, -12]
+      const n1 = 35;
+      const x1 = [], y1 = [], z1 = [];
+      for (let i = 0; i < n1; i++) {
+        const yVal = -15 + (30 * i) / (n1 - 1);
+        y1.push(yVal);
+        const rowZ = [];
+        for (let j = 0; j < n1; j++) {
+          const xVal = -15 + (30 * j) / (n1 - 1);
+          if (i === 0) x1.push(xVal);
+          const ridge = -13 - 0.04 * (xVal + 2) * (xVal + 2) - 0.008 * yVal * yVal + 0.6 * Math.sin(xVal * 0.4) * Math.cos(yVal * 0.35);
+          rowZ.push(Math.max(-25, Math.min(-12, ridge)));
+        }
+        z1.push(rowZ);
+      }
+
+      Plotly.newPlot('plot1', [{
+        type: 'surface',
+        x: x1,
+        y: y1,
+        z: z1,
+        colorscale: 'Viridis',
+        colorbar: { title: 'z' }
+      }], {
+        margin: { l: 0, r: 0, b: 0, t: 28 },
+        title: { text: 'Visualització 3D de la malla (M4)', font: { size: 13 } },
+        scene: {
+          xaxis: { title: 'x' },
+          yaxis: { title: 'y' },
+          zaxis: { title: 'z', range: [-25, -12] }
+        }
+      }, { responsive: true });
+
+      // Plot 2 (M3): X, Y in [-2, 0.5], Z in [-1.5, 0]
+      const n2 = 30;
+      const x2 = [], y2 = [], z2 = [];
+      for (let i = 0; i < n2; i++) {
+        const yVal = -2 + (2.5 * i) / (n2 - 1);
+        y2.push(yVal);
+        const rowZ = [];
+        for (let j = 0; j < n2; j++) {
+          const xVal = -2 + (2.5 * j) / (n2 - 1);
+          if (i === 0) x2.push(xVal);
+          const surf = -0.75 + 0.25 * (xVal - yVal) + 0.12 * Math.sin(xVal * 2.5) * Math.cos(yVal * 2.2);
+          rowZ.push(Math.max(-1.5, Math.min(0, surf)));
+        }
+        z2.push(rowZ);
+      }
+
+      Plotly.newPlot('plot2', [{
+        type: 'surface',
+        x: x2,
+        y: y2,
+        z: z2,
+        colorscale: 'Viridis',
+        colorbar: { title: 'z' }
+      }], {
+        margin: { l: 0, r: 0, b: 0, t: 28 },
+        title: { text: 'Visualització 3D de la malla (M3)', font: { size: 13 } },
+        scene: {
+          xaxis: { title: 'x', range: [-2, 0.5] },
+          yaxis: { title: 'y', range: [-2, 0.5] },
+          zaxis: { title: 'z', range: [-1.5, 0] }
+        }
+      }, { responsive: true });
+    }
+
+    initPlots();
+  </script>
+</body>
+</html>
